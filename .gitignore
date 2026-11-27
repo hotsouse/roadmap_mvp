@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.netlify/
+.env
+.env.*
+!.env.example
+__MACOSX/
+.DS_Store
+._*
+*.tsbuildinfo
+*.log

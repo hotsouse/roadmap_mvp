@@ -205,6 +205,11 @@ function Workspace({ account, resume, selectLocale, activate, leave }: {
   const progress = state.tasks.length ? Math.round(completed / state.tasks.length * 100) : 0
 
   function goToPage(destination: string) {
+    if (guest && destination !== 'dashboard') {
+      openRegistration(null, { page: destination, selected: null, scroll: 0 })
+      setMobileNav(false)
+      return
+    }
     if (destination === 'profile' && page !== 'profile') {
       setProfileDraft(state.profile)
       setCitizenshipEdited(false)
@@ -254,6 +259,10 @@ function Workspace({ account, resume, selectLocale, activate, leave }: {
     notify('research_import_done')
   }
   function openOpportunity(id: string | null, fromMatching = false) {
+    if (guest && id) {
+      openRegistration(null, { selected: id })
+      return
+    }
     setSelected(id)
     if (!id) return
     if (guest) return

@@ -464,5 +464,9 @@
   "your_shortlist": "Your shortlist",
   "your_shortlist_starts_here": "Your shortlist starts here",
   "your_tasks_in_one_view": "Your tasks, in one view",
-  "your_workspace": "YOUR WORKSPACE"
+  "your_workspace": "YOUR WORKSPACE",
+  "mvp_service_unconfigured": "Registration and feedback are not available yet. Please try again later.",
+  "mvp_rate_limited": "Too many requests. Please wait a minute and try again.",
+  "mvp_invalid_submission": "Please check the form fields and try again.",
+  "mvp_service_unavailable": "Could not send. Your entries are still here. Please try again."
 }

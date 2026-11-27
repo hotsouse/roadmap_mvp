@@ -11,11 +11,14 @@ export default async function handler(request, context) {
   try {
     const text = await request.text()
     if (text.length > 12000) return response(413, { ok: false })
-    const payload = JSON.parse(text)
+    let payload
+    try { payload = JSON.parse(text) }
+    catch { return response(400, { ok: false, error: 'invalid' }) }
     if (!operations.has(payload?.type)) return response(400, { ok: false })
-    const { ROADMAP_APPS_SCRIPT_URL: endpoint, ROADMAP_PROXY_SECRET: secret } = process.env
+    const endpoint = process.env.ROADMAP_APPS_SCRIPT_URL?.trim()
+    const secret = process.env.ROADMAP_PROXY_SECRET?.trim()
     if (!secret || secret.length < 32 || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint ?? '')) {
-      return response(503, { ok: false, error: 'unavailable' })
+      return response(503, { ok: false, error: 'not_configured' })
     }
     const bucket = createHmac('sha256', secret).update(context.ip || 'local').digest('hex')
     const upstream = await fetch(endpoint, {
@@ -25,7 +28,7 @@ export default async function handler(request, context) {
     const result = await upstream.json()
     if (!upstream.ok) return response(503, { ok: false, error: 'unavailable' })
     if (!result.ok) return response(result.error === 'rate' ? 429 : result.error === 'invalid' ? 400 : 503,
-      { ok: false, error: result.error === 'rate' ? 'rate' : 'unavailable' })
+      { ok: false, error: result.error === 'rate' ? 'rate' : result.error === 'invalid' ? 'invalid' : 'unavailable' })
     if (payload.type === 'register') {
       const { id, token } = result.data ?? {}
       if (typeof id !== 'string' || typeof token !== 'string') return response(503, { ok: false, error: 'unavailable' })

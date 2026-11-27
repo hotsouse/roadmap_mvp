@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Gift } from 'lucide-react'
 import { useLocale, type MessageKey } from '../lib/i18n'
 import type { Reward } from './useResearch'
+import { researchErrorMessage } from '../mvp/api'
 import type { Answers } from '../mvp/useMvpResearch'
 import type { Outcome } from './rules'
 
@@ -68,7 +69,7 @@ export function ResearchDialog({ thanks, close, submit, finish, participant, rew
   const heading = useRef<HTMLHeadingElement>(null)
   const busy = useRef(false)
   const [pending, setPending] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<MessageKey | null>(null)
   const [answers, setAnswers] = useState<Answers>({ discovery: '', usability: -1, feature: '', intention: '', improvement: '', rewardEmail: '', consent: participant })
 
   useEffect(() => {
@@ -85,9 +86,9 @@ export function ResearchDialog({ thanks, close, submit, finish, participant, rew
     if (busy.current) return
     busy.current = true
     setPending(true)
-    setFailed(false)
+    setFailure(null)
     try { await action() }
-    catch { setFailed(true) }
+    catch (error) { setFailure(researchErrorMessage(error)) }
     finally { busy.current = false; setPending(false) }
   }
 
@@ -126,7 +127,7 @@ export function ResearchDialog({ thanks, close, submit, finish, participant, rew
       <p className="research-terms">{t('mvp_reward_terms')}</p>
       {!participant && <label className="access-consent"><input type="checkbox" required checked={answers.consent}
         onChange={e => setAnswers(old => ({ ...old, consent: e.target.checked }))}/>{t('mvp_feedback_consent')}</label>}
-      {failed && <p role="alert">{t('research_failed')}</p>}
+      {failure && <p role="alert">{t(failure)}</p>}
       <div className="research-actions">
         <button type="submit" className="button button-primary" disabled={pending}>{t(pending ? 'auth_pending' : 'research_submit_label')}</button>
         <button type="button" className="button button-ghost" disabled={pending} onClick={() => void perform(() => close('postponed'))}>{t('research_later')}</button>
